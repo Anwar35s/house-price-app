@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>House Price Predictor</title>
+<style>
+body{font-family:Arial,sans-serif;background:#eef2f7;padding:25px}
+.container{max-width:500px;margin:auto;background:white;padding:30px;border-radius:12px;box-shadow:0 4px 15px #0002}
+h1{text-align:center;color:#1e3a5f}label{display:block;margin-top:12px}
+input{width:100%;padding:10px;margin-top:5px;box-sizing:border-box;border:1px solid #ccc;border-radius:5px}
+button{width:100%;padding:14px;margin-top:20px;background:#2563eb;color:white;border:0;border-radius:6px;cursor:pointer;font-size:16px}
+#result{text-align:center;font-size:22px;color:green;margin-top:20px}
+</style></head>
+<body><div class="container"><h1>House Price Predictor</h1><p>California Housing - Berkeley, CA</p>
+<form id="predictionForm">
+<label for="med_inc">Median Income</label><input type="number" id="med_inc" value="8.3252" step="any" required>
+<label for="house_age">House Age</label><input type="number" id="house_age" value="41" step="any" required>
+<label for="ave_rooms">Average Rooms</label><input type="number" id="ave_rooms" value="6.9841" step="any" required>
+<label for="ave_bedrms">Average Bedrooms</label><input type="number" id="ave_bedrms" value="1.0238" step="any" required>
+<label for="population">Population</label><input type="number" id="population" value="322" step="any" required>
+<label for="ave_occup">Average Occupancy</label><input type="number" id="ave_occup" value="2.5556" step="any" required>
+<label for="latitude">Latitude</label><input type="number" id="latitude" value="37.87" step="any" required>
+<label for="longitude">Longitude</label><input type="number" id="longitude" value="-122.27" step="any" required>
+<button type="submit">Estimate Value</button></form><div id="result" role="status"></div></div>
+<script>
+document.getElementById("predictionForm").addEventListener("submit", async function(event) {
+    event.preventDefault();
+    const data = {};
+    document.querySelectorAll("form input").forEach(input => data[input.id] = Number(input.value));
+    const result = document.getElementById("result");
+    result.textContent = "Calculating...";
+    try {
+        const response = await fetch("/predict", {method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify(data)});
+        const output = await response.json();
+        if (!response.ok) {result.textContent = "Invalid input or server error."; return;}
+        result.textContent = "Estimated Price: " + output.predicted_price.toLocaleString("en-US", {style:"currency",currency:"USD"});
+    } catch(error) {result.textContent = "Connection error.";}
+});
+</script></body></html>
