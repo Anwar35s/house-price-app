@@ -15,7 +15,7 @@ async def lifespan(app: FastAPI):
     model = joblib.load(BASE_DIR / "model.joblib")
     yield
 
-app = FastAPI(title="California House Price API", version="1.0", lifespan=lifespan)
+app = FastAPI(title="California House Price API", version="2.0", lifespan=lifespan)
 
 @app.get("/")
 def home():
